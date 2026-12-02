@@ -30,7 +30,7 @@ public partial class ReachGoalEnv : GymEnv
         Vector2 goal;
         do goal = RandomPoint();
         while (start.DistanceTo(goal) < 2 * Dot.GoalRadius); // never start on the goal
-        Dot.Body.GlobalPosition = _canvas.ToGlobal(start);
+        Dot.GlobalPosition = _canvas.ToGlobal(start);
         Dot.Goal = _canvas.ToGlobal(goal);
         _canvas.QueueRedraw();
     }
@@ -41,8 +41,8 @@ public partial class ReachGoalEnv : GymEnv
     public override void _PhysicsProcess(double delta)
     {
         var limit = new Vector2(ArenaHalfSize, ArenaHalfSize);
-        var local = _canvas.ToLocal(Dot.Body.GlobalPosition).Clamp(-limit, limit);
-        Dot.Body.GlobalPosition = _canvas.ToGlobal(local);
+        var local = _canvas.ToLocal(Dot.GlobalPosition).Clamp(-limit, limit);
+        Dot.GlobalPosition = _canvas.ToGlobal(local);
 
         // Run alone (F6): new goal once reached.
         if (GetTree().CurrentScene == this && IsTerminated()) Reset();

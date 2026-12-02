@@ -13,8 +13,8 @@
 [node name="NNController" type="Node" parent="." unique_id=107916297 node_paths=PackedStringArray("Agents")]
 script = ExtResource("2")
 ModelPath = "res://examples/reach_goal/policy.onnx"
-Agents = [NodePath("../Dot/Agent")]
+Agents = [NodePath("../Dot")]
 
 [node name="ClickToSetGoal" type="Node2D" parent="." unique_id=249876490 node_paths=PackedStringArray("Agent")]
 script = ExtResource("3")
-Agent = NodePath("../Dot/Agent")
+Agent = NodePath("../Dot")
