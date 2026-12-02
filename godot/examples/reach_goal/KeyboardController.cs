@@ -12,11 +12,14 @@ namespace ReachGoal;
 /// </summary>
 public partial class KeyboardController : Node
 {
-    [Export] public ControllableAgent Agent { get; set; } = null!;
+    /// A node that implements IControllableAgent (Godot can't export an interface type).
+    [Export] public Node Agent { get; set; } = null!;
     [Export] public StringName Left { get; set; } = "ui_left";
     [Export] public StringName Right { get; set; } = "ui_right";
     [Export] public StringName Up { get; set; } = "ui_up";
     [Export] public StringName Down { get; set; } = "ui_down";
+
+    IControllableAgent _agent = null!;
 
     public override void _Ready()
     {
@@ -27,16 +30,18 @@ public partial class KeyboardController : Node
             SetPhysicsProcess(false); // training: actions come from Python
             return;
         }
-        if (Agent is not { ActionType: ActionType.Box, ActionSize: 2 })
+        if (Agent is not IControllableAgent { ActionType: ActionType.Box, ActionSize: 2 } agent)
         {
-            GD.PushError($"[KeyboardController] {Name}: Agent must be set and have a Box action of size 2");
+            GD.PushError($"[KeyboardController] {Name}: Agent must be an IControllableAgent with a Box action of size 2");
             SetPhysicsProcess(false);
+            return;
         }
+        _agent = agent;
     }
 
     public override void _PhysicsProcess(double delta)
     {
         var input = Input.GetVector(Left, Right, Up, Down);
-        Agent.ApplyAction([input.X, input.Y]);
+        _agent.ApplyAction([input.X, input.Y]);
     }
 }

@@ -10,17 +10,19 @@ namespace ReachGoal;
 /// Lets a neural network move its parent Node2D (the dot) toward Goal.
 /// Observation: vector from the dot to the goal. Action: direction to move in.
 /// </summary>
-public partial class DotAgent : ControllableAgent
+public partial class DotAgent : Node, IControllableAgent
 {
     [Export, AgentParameter] public float Speed { get; set; } = 200f;      // px per second
     [Export, AgentParameter] public float GoalRadius { get; set; } = 20f;  // px
     /// px: the goal is seen up to this distance (observed as 1), farther goals are clipped.
     /// Training: also the arena's width.
     [Export, AgentParameter] public float ViewRange { get; set; } = 400f;
+    /// Physics frames an action is held before the next decision.
+    [Export, AgentParameter] public int ActionRepeat { get; set; } = 1;
     const float DrawRadius = 8f;                           // px, drawing only
 
-    public override ActionType ActionType => ActionType.Box;
-    public override int ActionSize => 2;
+    public ActionType ActionType => ActionType.Box;
+    public int ActionSize => 2;
 
     /// The controlled dot.
     public Node2D Body => _body ?? throw new InvalidOperationException("DotAgent is not ready");
@@ -47,7 +49,7 @@ public partial class DotAgent : ControllableAgent
         Goal = _body.GlobalPosition;
     }
 
-    public override void ApplyAction(ReadOnlySpan<float> action)
+    public void ApplyAction(ReadOnlySpan<float> action)
     {
         _velocity = new Vector2(action[0], action[1]) * Speed;
     }
@@ -58,7 +60,7 @@ public partial class DotAgent : ControllableAgent
         Body.QueueRedraw();
     }
 
-    public override float[] GetObservation()
+    public float[] GetObservation()
     {
         var rel = RelativeGoal.LimitLength(ViewRange) / ViewRange;
         return new[] { rel.X, rel.Y };
