@@ -4,4 +4,3 @@
 
 [node name="Dot" type="Node2D" unique_id=1873228809]
 script = ExtResource("1")
-ActionRepeat = 4

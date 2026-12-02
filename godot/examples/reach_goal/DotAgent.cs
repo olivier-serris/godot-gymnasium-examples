@@ -17,8 +17,6 @@ public partial class DotAgent : Node2D, IControllableAgent
     /// px: the goal is seen up to this distance (observed as 1), farther goals are clipped.
     /// Training: also the arena's width.
     [Export, AgentParameter] public float ViewRange { get; set; } = 400f;
-    /// Physics frames an action is held before the next decision.
-    [Export, AgentParameter] public int ActionRepeat { get; set; } = 1;
     const float DrawRadius = 8f;                           // px, drawing only
 
     public ActionType ActionType => ActionType.Box;
