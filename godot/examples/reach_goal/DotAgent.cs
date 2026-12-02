@@ -7,10 +7,10 @@ using GodotGymnasium;
 namespace ReachGoal;
 
 /// <summary>
-/// Lets a neural network move its parent Node2D (the dot) toward Goal.
+/// A dot that a neural network moves toward Goal.
 /// Observation: vector from the dot to the goal. Action: direction to move in.
 /// </summary>
-public partial class DotAgent : ControllableAgent
+public partial class DotAgent : Node2D, IControllableAgent
 {
     [Export, AgentParameter] public float Speed { get; set; } = 200f;      // px per second
     [Export, AgentParameter] public float GoalRadius { get; set; } = 20f;  // px
@@ -19,11 +19,8 @@ public partial class DotAgent : ControllableAgent
     [Export, AgentParameter] public float ViewRange { get; set; } = 400f;
     const float DrawRadius = 8f;                           // px, drawing only
 
-    public override ActionType ActionType => ActionType.Box;
-    public override int ActionSize => 2;
-
-    /// The controlled dot.
-    public Node2D Body => _body ?? throw new InvalidOperationException("DotAgent is not ready");
+    public ActionType ActionType => ActionType.Box;
+    public int ActionSize => 2;
 
     /// Global position (px).
     public Vector2 Goal { get; set; }
@@ -31,38 +28,35 @@ public partial class DotAgent : ControllableAgent
     /// Goal - dot position (px).
     public Vector2 RelativeGoal
     {
-        get => Goal - Body.GlobalPosition;
-        set => Goal = Body.GlobalPosition + value;
+        get => Goal - GlobalPosition;
+        set => Goal = GlobalPosition + value;
     }
 
     public bool IsGoalReached => RelativeGoal.Length() < GoalRadius;
 
-    Node2D? _body;
     Vector2 _velocity;
 
     public override void _Ready()
     {
-        _body = GetParent<Node2D>();
-        _body.Draw += OnDraw;
-        Goal = _body.GlobalPosition;
+        Goal = GlobalPosition;
     }
 
-    public override void ApplyAction(ReadOnlySpan<float> action)
+    public void ApplyAction(ReadOnlySpan<float> action)
     {
         _velocity = new Vector2(action[0], action[1]) * Speed;
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        Body.GlobalPosition += _velocity * (float)delta;
-        Body.QueueRedraw();
+        GlobalPosition += _velocity * (float)delta;
+        QueueRedraw();
     }
 
-    public override float[] GetObservation()
+    public float[] GetObservation()
     {
         var rel = RelativeGoal.LimitLength(ViewRange) / ViewRange;
         return new[] { rel.X, rel.Y };
     }
 
-    void OnDraw() => Body.DrawCircle(Vector2.Zero, DrawRadius, new Color(0.3f, 0.5f, 1f));
+    public override void _Draw() => DrawCircle(Vector2.Zero, DrawRadius, new Color(0.3f, 0.5f, 1f));
 }

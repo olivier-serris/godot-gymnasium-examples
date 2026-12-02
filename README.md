@@ -13,7 +13,8 @@ export GODOT4=/path/to/Godot_v4.x-stable_mono_linux.x86_64
 
 A dot must move to a goal.
 
-- [DotAgent](godot/examples/reach_goal/DotAgent.cs) (`ControllableAgent`): observes the goal, applies the actions.
+- [DotAgent](godot/examples/reach_goal/DotAgent.cs) (a `Node2D` that implements `IControllableAgent`): the dot, which
+  observes the goal and applies the actions.
 - [ReachGoalEnv](godot/examples/reach_goal/ReachGoalEnv.cs) (`GymEnv`): reset, reward, end of episode.
   Open `reach_goal.tscn` and press **F6** to move the dot with the arrow keys.
 - `reach_goal_play.tscn`: the game, the dot driven by an `NNController` running the trained `.onnx`.

@@ -6,7 +6,8 @@
 
 [node name="ReachGoalEnv" type="Node" unique_id=1868742367 node_paths=PackedStringArray("Agent")]
 script = ExtResource("1")
-Agent = NodePath("Canvas/Dot/Agent")
+Agent = NodePath("Canvas/Dot")
+ActionRepeat = 4
 MaxEpisodeSteps = 100
 
 [node name="Canvas" type="Node2D" parent="." unique_id=880208326]
@@ -17,4 +18,4 @@ MaxEpisodeSteps = 100
 
 [node name="KeyboardController" type="Node" parent="." unique_id=1540462045 node_paths=PackedStringArray("Agent")]
 script = ExtResource("3")
-Agent = NodePath("../Canvas/Dot/Agent")
+Agent = NodePath("../Canvas/Dot")
